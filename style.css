@@ -1,0 +1,273 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #f8f9fc;
+  color: #22252a;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  touch-action: none;
+  user-select: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.screen {
+  width: 100%;
+  height: 100%;
+}
+
+/* 1. 오프닝 화면 (나중에 ./assets/common/opening-bg.png 넣으면 자동 배경 적용) */
+#opening-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  background-color: #fff8eb;
+  background-image: url('./assets/common/opening-bg.png');
+  background-size: cover;
+  background-position: center;
+}
+
+.opening-content {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(6px);
+  padding: 36px 28px;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  max-width: 400px;
+  width: 100%;
+}
+
+#game-title {
+  font-size: 28px;
+  font-weight: 900;
+  color: #1f2329;
+  word-break: keep-all;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #ff6b6b;
+  margin-bottom: 32px;
+}
+
+.opening-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 공통 버튼 스타일 */
+.primary-btn {
+  width: 100%;
+  padding: 16px;
+  font-size: 17px;
+  font-weight: 800;
+  border: none;
+  border-radius: 14px;
+  background: #ff6b6b;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255, 107, 107, 0.3);
+}
+
+.primary-btn:active {
+  transform: scale(0.97);
+}
+
+.secondary-btn {
+  width: 100%;
+  padding: 13px;
+  font-size: 14px;
+  font-weight: 700;
+  border: 2px solid #e2e5ec;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #495057;
+  cursor: pointer;
+}
+
+.small-btn {
+  background: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #495057;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+/* 2. 멤버 선택 메뉴 화면 */
+#menu-screen {
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  touch-action: pan-y;
+  background-color: #f4f6fb;
+  background-image: url('./assets/common/menu-bg.png');
+  background-size: cover;
+  background-position: center;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+header h2 {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+header p {
+  font-size: 13px;
+  color: #6c757d;
+}
+
+#member-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  max-width: 500px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.member-btn {
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid #ddd;
+  border-radius: 16px;
+  padding: 18px 12px;
+  color: #222;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+}
+
+.member-btn:active {
+  transform: scale(0.96);
+}
+
+.member-btn .role {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.member-btn .name {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.member-btn .bpm {
+  font-size: 11px;
+  color: #868e96;
+}
+
+/* 3. 게임 화면 */
+#game-screen {
+  position: relative;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#exit-btn {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.85);
+  color: #222;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 4 & 5. 팝업 오버레이 */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 20;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 22px;
+  padding: 28px 24px;
+  text-align: center;
+  width: 100%;
+  max-width: 340px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+}
+
+.card h2 {
+  margin-bottom: 12px;
+  color: #222;
+}
+
+.card p {
+  margin-bottom: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #495057;
+}
+
+.card button {
+  margin-top: 8px;
+}
+
+.manual-offset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0;
+  padding: 8px 12px;
+  background: #f1f3f5;
+  border-radius: 12px;
+}
+
+.manual-offset button {
+  margin: 0;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.manual-offset span {
+  font-weight: 800;
+  font-size: 15px;
+}

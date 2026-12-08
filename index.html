@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MÜR!Z는 진짜 무리 중</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- 1. 오프닝 타이틀 화면 -->
+  <div id="opening-screen" class="screen">
+    <div class="opening-content">
+      <h1 id="game-title">MÜR!Z는 진짜 무리 중</h1>
+      <p class="subtitle">RHYTHM FAN GAME</p>
+      
+      <div class="opening-buttons">
+        <button id="start-btn" type="button" class="primary-btn">게임 시작</button>
+        <button id="open-calib-btn" type="button" class="secondary-btn">
+          터치 싱크 보정 (<span id="offset-display">0</span>ms)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 멤버 선택 메뉴 화면 -->
+  <div id="menu-screen" class="screen hidden">
+    <header>
+      <button id="back-to-title-btn" type="button" class="small-btn">← 타이틀</button>
+      <h2>멤버 선택</h2>
+      <p>플레이할 멤버를 고르세요 (소리 켜짐 필수!)</p>
+    </header>
+    <div id="member-grid"></div>
+  </div>
+
+  <!-- 3. 실제 게임 플레이 캔버스 화면 -->
+  <div id="game-screen" class="screen hidden">
+    <button id="exit-btn" type="button">나가기</button>
+    <canvas id="gameCanvas"></canvas>
+  </div>
+
+  <!-- 4. 결과 팝업 -->
+  <div id="result-screen" class="overlay hidden">
+    <div class="card">
+      <h2 id="result-title">STAGE CLEAR!</h2>
+      <p id="result-score">점수: 0</p>
+      <p id="result-detail">PERFECT: 0 / BARELY: 0 / MISS: 0</p>
+      <button id="retry-btn" type="button" class="primary-btn">다시 하기</button>
+      <button id="home-btn" type="button" class="secondary-btn">멤버 선택으로</button>
+    </div>
+  </div>
+
+  <!-- 5. 싱크 보정 팝업 -->
+  <div id="calib-screen" class="overlay hidden">
+    <div class="card">
+      <h2>터치 싱크 보정</h2>
+      <p id="calib-guide">시작을 누르고, 똑-똑-똑 소리에 맞춰<br>아래 버튼을 4번 터치하세요.</p>
+      <div class="calib-controls">
+        <button id="calib-action-btn" type="button" class="primary-btn">측정 시작</button>
+        <div class="manual-offset">
+          <button id="offset-minus" type="button">-10ms</button>
+          <span id="calib-val">0 ms</span>
+          <button id="offset-plus" type="button">+10ms</button>
+        </div>
+        <button id="close-calib-btn" type="button" class="secondary-btn">완료</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { STAGES } from './js/stages.js';
+    import { RhythmGameEngine } from './js/engine.js';
+
+    const openingScreen = document.getElementById('opening-screen');
+    const menuScreen = document.getElementById('menu-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const calibScreen = document.getElementById('calib-screen');
+    const memberGrid = document.getElementById('member-grid');
+    const canvas = document.getElementById('gameCanvas');
+
+    let currentStageKey = null;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const engine = new RhythmGameEngine(canvas, (stats) => {
+      gameScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+      document.getElementById('result-score').textContent = `최종 점수: ${stats.score}`;
+      document.getElementById('result-detail').textContent =
+        `PERFECT: ${stats.perfect}  |  BARELY: ${stats.barely}  |  MISS: ${stats.miss}`;
+    });
+
+    // 저장된 보정값 불러오기
+    function updateOffsetUI() {
+      document.getElementById('offset-display').textContent = engine.userOffsetMs;
+      document.getElementById('calib-val').textContent = `${engine.userOffsetMs} ms`;
+    }
+    updateOffsetUI();
+
+    function startMemberStage(key) {
+      currentStageKey = key;
+      menuScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      gameScreen.classList.remove('hidden');
+      resizeCanvas();
+      engine.startStage(STAGES[key]);
+    }
+
+    // 8명 버튼 생성
+    Object.keys(STAGES).forEach((key) => {
+      const stage = STAGES[key];
+      const btn = document.createElement('button');
+      btn.className = 'member-btn';
+      btn.style.borderColor = stage.themeColor;
+      btn.innerHTML = `
+        <span class="role" style="color:${stage.themeColor}">${stage.role}</span>
+        <span class="name">${stage.name}</span>
+        <span class="bpm">BPM ${stage.bpm}</span>
+      `;
+      btn.addEventListener('click', () => startMemberStage(key));
+      memberGrid.appendChild(btn);
+    });
+
+    // 화면 전환 이벤트
+    document.getElementById('start-btn').addEventListener('click', () => {
+      openingScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('back-to-title-btn').addEventListener('click', () => {
+      menuScreen.classList.add('hidden');
+      openingScreen.classList.remove('hidden');
+    });
+
+    // 싱크 보정 로직
+    const calibActionBtn = document.getElementById('calib-action-btn');
+    const calibGuide = document.getElementById('calib-guide');
+    let isCalibrating = false;
+
+    document.getElementById('open-calib-btn').addEventListener('click', () => {
+      calibScreen.classList.remove('hidden');
+      isCalibrating = false;
+      calibActionBtn.textContent = '측정 시작';
+      calibGuide.innerHTML = '측정 시작을 누르고, 박자 소리에 맞춰<br>버튼을 4번 터치하세요.';
+    });
+
+    calibActionBtn.addEventListener('pointerdown', async (e) => {
+      e.preventDefault();
+      if (!isCalibrating) {
+        isCalibrating = true;
+        calibActionBtn.textContent = '박자에 맞춰 터치! (0/4)';
+        calibGuide.textContent = '똑 - 똑 - 똑 - 똑 소리에 맞춰 누르세요!';
+        await engine.startCalibration((count, avgOffsetMs, done) => {
+          if (!done) {
+            calibActionBtn.textContent = `박자에 맞춰 터치! (${count}/4)`;
+          } else {
+            isCalibrating = false;
+            calibActionBtn.textContent = '다시 측정하기';
+            calibGuide.textContent = `측정 완료! 보정값이 ${avgOffsetMs}ms로 설정되었습니다.`;
+            updateOffsetUI();
+          }
+        });
+      } else {
+        engine.recordCalibrationTap();
+      }
+    });
+
+    document.getElementById('offset-minus').addEventListener('click', () => {
+      engine.setOffset(engine.userOffsetMs - 10);
+      updateOffsetUI();
+    });
+
+    document.getElementById('offset-plus').addEventListener('click', () => {
+      engine.setOffset(engine.userOffsetMs + 10);
+      updateOffsetUI();
+    });
+
+    document.getElementById('close-calib-btn').addEventListener('click', () => {
+      engine.stopCalibration();
+      isCalibrating = false;
+      calibScreen.classList.add('hidden');
+    });
+
+    // 인게임 터치 및 스페이스바 입력
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      engine.handleInput();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !gameScreen.classList.contains('hidden')) {
+        e.preventDefault();
+        engine.handleInput();
+      }
+    });
+
+    document.getElementById('exit-btn').addEventListener('click', () => {
+      engine.stop();
+      gameScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('retry-btn').addEventListener('click', () => {
+      if (currentStageKey) startMemberStage(currentStageKey);
+    });
+
+    document.getElementById('home-btn').addEventListener('click', () => {
+      resultScreen.classList.add('hidden');
+      menuScreen.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
